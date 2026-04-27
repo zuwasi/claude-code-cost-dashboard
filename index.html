@@ -52,6 +52,25 @@
   .step .n{flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:#1f2a44;border:1px solid #2c3d68;color:#7fc7ff}
   .warn{border-left:4px solid #ffb74d;background:#1c1810;padding:10px 14px;border-radius:0 8px 8px 0;color:#f3d9b5}
   .ok{border-left:4px solid #66e6a6;background:#0f1c16;padding:10px 14px;border-radius:0 8px 8px 0;color:#bdf3d6}
+  /* Annotated screenshot */
+  .annotated{position:relative;aspect-ratio:2556/1530;width:min(96vw,calc((78vh)*2556/1530));max-height:78vh;margin:auto;font-size:clamp(10px,1vw,13px)}
+  .annotated img.shot{position:absolute;left:18%;top:0;width:64%;height:100%;object-fit:cover;border:1px solid #355a82;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+  .annotated svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .annotated .callout{position:absolute;background:rgba(20,28,48,.95);border:1px solid #355a82;border-radius:8px;padding:7px 10px;line-height:1.35;color:#e8eef9;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+  .annotated .callout b{color:#7fc7ff;display:block;margin-bottom:2px;font-size:.95em}
+  .annotated .callout em{color:#f7c66b;font-style:normal;font-weight:600}
+  /* Math chain */
+  .chain{display:flex;flex-direction:column;gap:10px;max-width:900px;margin:0 auto;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+  .chain .step-row{display:flex;align-items:center;gap:14px;background:#121a2f;border:1px solid #233151;border-radius:10px;padding:10px 16px}
+  .chain .step-row .lhs{flex:1;font-size:clamp(13px,1.4vw,17px);color:#cbd5ec}
+  .chain .step-row .eq{color:#7fc7ff;font-weight:700}
+  .chain .step-row .rhs{font-weight:700;color:#f7c66b;font-size:clamp(15px,1.6vw,20px);font-variant-numeric:tabular-nums;min-width:140px;text-align:right}
+  .chain .arrow{align-self:center;color:#7fc7ff;font-size:1.2em}
+  table.real{border-collapse:collapse;width:100%;font-size:clamp(12px,1.25vw,16px)}
+  table.real th,table.real td{border-bottom:1px solid #233151;padding:8px 10px;text-align:left}
+  table.real th{color:#7fc7ff;font-weight:600}
+  table.real td.num{text-align:right;font-variant-numeric:tabular-nums;color:#f7c66b;font-weight:600}
+  table.real tr.highlight td{background:#1a2440}
 </style>
 </head>
 <body>
@@ -209,7 +228,122 @@
       <div class="warn">Caveat: Premium seats already include substantial usage allowance, so real overage is typically <b>lower</b> than this gross figure. Treat overage as an upper bound.</div>
     </section>
 
-    <!-- 11. What this does NOT model -->
+    <!-- 11. Annotated screenshot -->
+    <section class="slide">
+      <h2>The dashboard, annotated — a real run on ChirpStack</h2>
+      <div class="annotated">
+        <img class="shot" src="dashboard-screenshot.png" alt="Claude Code Cost Dashboard screenshot">
+
+        <!-- arrow lines: viewBox 100 wide × 60 tall (matches image aspect 2556/1530). -->
+        <svg class="arrows" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#ff8db4"/>
+            </marker>
+          </defs>
+          <g fill="none" stroke="#ff8db4" stroke-width=".22" stroke-linecap="round" marker-end="url(#arr)">
+            <!-- L1 Repo --> <line x1="17"  y1="6"  x2="22" y2="3"/>
+            <!-- L2 Tasks panel --> <line x1="17" y1="34" x2="22" y2="30"/>
+            <!-- L3 weight=4 --> <line x1="17" y1="49" x2="40" y2="42"/>
+            <!-- R1 Model opus --> <line x1="83" y1="7"  x2="58" y2="3"/>
+            <!-- R2 Devs/Days --> <line x1="83" y1="14" x2="78" y2="3"/>
+            <!-- R3 per-task table --> <line x1="83" y1="22" x2="70" y2="16"/>
+            <!-- R4 $31.46 --> <line x1="83" y1="34" x2="64" y2="35"/>
+            <!-- R5 team year & overage --> <line x1="83" y1="46" x2="64" y2="40"/>
+          </g>
+        </svg>
+
+        <!-- LEFT callouts -->
+        <div class="callout" style="left:0%;  top:1%;  width:17%;">
+          <b>Repo</b>Any local Git repo. Here: a real Rust monorepo (<em>chirpstack</em>) — large enough that token counts are realistic.
+        </div>
+        <div class="callout" style="left:0%;  top:28%; width:17%;">
+          <b>Suggested tasks</b>Claude generated 7 tasks specific to this repo (<em>add_cayenne_lpp_parser</em>, <em>create_db_migration</em>, …). Uncheck what's irrelevant.
+        </div>
+        <div class="callout" style="left:0%;  top:46%; width:17%;">
+          <b>times/day = <em>4</em></b>How often a typical dev does this kind of work per active day. <em>4</em> = heavy use. This is the lever that drives the forecast.
+        </div>
+
+        <!-- RIGHT callouts -->
+        <div class="callout" style="right:0%; top:1%;  width:17%;">
+          <b>Model: <em>opus</em></b>~5× pricier than <em>sonnet</em>. The reason this run shows $31/day instead of ~$8.
+        </div>
+        <div class="callout" style="right:0%; top:13%; width:17%;">
+          <b>Devs × Active days/mo</b><em>5 devs</em> · <em>24 days</em>. Pure multipliers in the yearly forecast.
+        </div>
+        <div class="callout" style="right:0%; top:25%; width:17%;">
+          <b>Per-task table</b>Cost &amp; tokens reported by Claude itself. Avg here: <em>$1.12 / task</em>, ~916K tokens.
+        </div>
+        <div class="callout" style="right:0%; top:37%; width:17%;">
+          <b>$31.46 / dev / day</b>= sum of one run ($7.864) × times/day (4). The line every other forecast number is built from.
+        </div>
+        <div class="callout" style="right:0%; top:49%; width:17%;">
+          <b>$45,296 / yr · $39K overage</b>$31.46 × 24 × 12 × 5 = <em>$45,296</em>. Minus seat allowance ($6,000) = <em>$39,296 overage</em>.
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. Math chain -->
+    <section class="slide">
+      <h2>How the calculation works — line by line</h2>
+      <p>Using the exact numbers from the screenshot (7 tasks, weight=4 each, opus, 5 devs, 24 active days):</p>
+      <div class="chain">
+        <div class="step-row"><div class="lhs">Σ(per-task cost) for one run of 7 tasks</div><div class="eq">=</div><div class="rhs">$7.864</div></div>
+        <div class="arrow">↓ × times/day (4)</div>
+        <div class="step-row"><div class="lhs">Per dev / active day (weighted)</div><div class="eq">=</div><div class="rhs">$31.46</div></div>
+        <div class="arrow">↓ × active days/mo (24)</div>
+        <div class="step-row"><div class="lhs">Per dev / month</div><div class="eq">=</div><div class="rhs">$754.94</div></div>
+        <div class="arrow">↓ × devs (5)</div>
+        <div class="step-row"><div class="lhs">Team / month</div><div class="eq">=</div><div class="rhs">$3,774.70</div></div>
+        <div class="arrow">↓ × 12 months</div>
+        <div class="step-row highlight"><div class="lhs"><b>Team / year</b></div><div class="eq">=</div><div class="rhs">$45,296.35</div></div>
+        <div class="arrow">↓ minus seat allowance (5 × $100/mo × 12)</div>
+        <div class="step-row"><div class="lhs">Overage above seats</div><div class="eq">=</div><div class="rhs">$39,296.35</div></div>
+      </div>
+    </section>
+
+    <!-- 13. Realistic yearly extrapolation -->
+    <section class="slide">
+      <h2>"That's just one run — what about a real year?"</h2>
+      <p>Three runs is a snapshot. A real dev does many more tasks every day. Plug honest weights in and the same dashboard gives you the yearly truth:</p>
+      <table class="real">
+        <thead><tr><th>Usage profile</th><th>$/dev/day</th><th>$/dev/year</th><th>5-dev team / year</th><th>vs $6,000 seats</th></tr></thead>
+        <tbody>
+          <tr><td>Light (3 tasks/day, sonnet)</td><td class="num">$3.23</td><td class="num">$776</td><td class="num">$3,876</td><td>under budget ✓</td></tr>
+          <tr class="highlight"><td><b>Moderate (10 tasks/day, sonnet)</b></td><td class="num">$8</td><td class="num">$1,920</td><td class="num">$9,600</td><td>~$3.6K overage</td></tr>
+          <tr><td>Heavy (this screenshot — opus, weight 4)</td><td class="num">$31.46</td><td class="num">$7,549</td><td class="num">$45,296</td><td>~$39K overage</td></tr>
+          <tr><td>Heavy + agent teams + MCP (×2)</td><td class="num">~$60</td><td class="num">~$15K</td><td class="num">~$72K – 90K</td><td>far above seats</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">The same dashboard produces all four numbers — just change <code>Model</code>, <code>weight</code>, and <code>Devs</code> and re-run. Three real runs against your repo are worth more than any vendor quote.</p>
+    </section>
+
+    <!-- 14. Hours-of-work translation -->
+    <section class="slide">
+      <h2>What did Claude actually <span class="accent">do</span> for that money?</h2>
+      <p>From the same run: 10 task-runs total, $11.37 of API spend, ~9.8M tokens, ~39 minutes of Claude wall-clock.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Mid-level dev equivalent</h3>
+          <p>Each task done <b>properly with docs + tests</b> is 1–4 hours of human work. 10 such tasks ≈ <em style="color:#f7c66b">20–40 dev-hours</em>.</p>
+        </div>
+        <div class="card">
+          <h3>Labor cost equivalent</h3>
+          <p>At $75/hr fully loaded: <em style="color:#f7c66b">~$1,500 – $3,000 of labor</em> for $11.37 of API. ~150–250× cost ratio.</p>
+        </div>
+        <div class="card">
+          <h3>But the dev still works</h3>
+          <p>Reviewing &amp; integrating Claude's output takes ~1–2 h per task. Net <em style="color:#f7c66b">3–6 hours/dev/day</em> reclaimed at moderate use.</p>
+        </div>
+        <div class="card">
+          <h3>5-dev team / week</h3>
+          <p>~<em style="color:#f7c66b">80–150 dev-hours reclaimed</em> for ~$200/week of API at the moderate profile. That's the line for finance.</p>
+        </div>
+      </div>
+      <div class="ok">Bottom line: the dashboard answers two questions at once — <i>how much will Claude bill us?</i> and <i>how much human effort does that replace?</i></div>
+    </section>
+
+    <!-- 15. What this does NOT model -->
     <section class="slide">
       <h2>What the forecast does <span class="accent">NOT</span> model</h2>
       <p>Real bills can run 1.5–3× higher (occasionally 10×) for reasons this tool can't see:</p>
@@ -260,7 +394,7 @@ python claude_cost_dashboard.py
   <button class="nav right" id="next" aria-label="Next slide">›</button>
 
   <div class="progress"><div class="fill" id="fill"></div></div>
-  <div class="counter" id="counter">1 / 13</div>
+  <div class="counter" id="counter">1 / 17</div>
 </div>
 
 <script>
